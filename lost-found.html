@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gegenstand gefunden? / Found an item?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* === TOKENS === */
+:root, [data-theme="light"] {
+  --color-bg: #f7f6f2;
+  --color-surface: #f9f8f5;
+  --color-surface-2: #fbfbf9;
+  --color-surface-offset: #f3f0ec;
+  --color-divider: #dcd9d5;
+  --color-border: #d4d1ca;
+  --color-text: #28251d;
+  --color-text-muted: #7a7974;
+  --color-text-faint: #bab9b4;
+  --color-primary: #01696f;
+  --color-primary-hover: #0c4e54;
+  --color-success: #437a22;
+  --color-success-highlight: #d4dfcc;
+  --color-error: #a12c7b;
+  --color-error-highlight: #e0ced7;
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+  --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
+  --shadow-lg: 0 12px 32px oklch(0.2 0.01 80 / 0.12);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Work Sans', 'Helvetica Neue', sans-serif;
+  --text-xs:   clamp(0.75rem,  0.7rem  + 0.25vw, 0.875rem);
+  --text-sm:   clamp(0.875rem, 0.8rem  + 0.35vw, 1rem);
+  --text-base: clamp(1rem,     0.95rem + 0.25vw, 1.125rem);
+  --text-lg:   clamp(1.125rem, 1rem    + 0.75vw, 1.5rem);
+  --text-xl:   clamp(1.5rem,   1.2rem  + 1.25vw, 2.25rem);
+  --text-2xl:  clamp(2rem,     1.2rem  + 2.5vw,  3.5rem);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem;    --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem;    --space-10: 2.5rem; --space-12: 3rem;
+  --space-16: 4rem;   --space-20: 5rem;
+}
+[data-theme="dark"] {
+  --color-bg: #171614;
+  --color-surface: #1c1b19;
+  --color-surface-2: #201f1d;
+  --color-surface-offset: #1d1c1a;
+  --color-divider: #262523;
+  --color-border: #393836;
+  --color-text: #cdccca;
+  --color-text-muted: #797876;
+  --color-text-faint: #5a5957;
+  --color-primary: #4f98a3;
+  --color-primary-hover: #227f8b;
+  --color-success: #6daa45;
+  --color-success-highlight: #3a4435;
+  --color-error: #d163a7;
+  --color-error-highlight: #4c3d46;
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.3);
+  --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.4);
+}
+
+/* === BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+body {
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+}
+img { display: block; max-width: 100%; height: auto; }
+p, li { text-wrap: pretty; max-width: 72ch; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+input, textarea, select, button { font: inherit; color: inherit; }
+a, button, input, textarea {
+  transition: color var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+button { cursor: pointer; background: none; border: none; }
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* === LAYOUT === */
+.page-wrapper {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === HEADER === */
+header {
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid oklch(from var(--color-text) l c h / 0.08);
+  background: var(--color-surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: var(--color-text);
+}
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  line-height: 1;
+}
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.theme-toggle:hover {
+  background: var(--color-surface-offset);
+  color: var(--color-text);
+}
+
+/* === HERO === */
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(var(--space-12), 8vw, var(--space-20)) var(--space-6);
+  text-align: center;
+}
+.lang-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  background: oklch(from var(--color-primary) l c h / 0.1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-6);
+}
+.hero-headline {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+  max-width: 18ch;
+}
+.hero-subline {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-10);
+  max-width: 42ch;
+  line-height: 1.7;
+}
+
+/* === FORM CARD === */
+.form-card {
+  background: var(--color-surface);
+  border: 1px solid oklch(from var(--color-text) l c h / 0.1);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(var(--space-8), 5vw, var(--space-12));
+  width: 100%;
+  max-width: 520px;
+  text-align: left;
+}
+
+.field {
+  margin-bottom: var(--space-6);
+}
+.field label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+.field .label-hint {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  margin-left: var(--space-2);
+}
+.field input,
+.field textarea {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  resize: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--color-text-faint);
+}
+.field input:hover,
+.field textarea:hover {
+  border-color: oklch(from var(--color-primary) l c h / 0.4);
+}
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.12);
+}
+.field textarea { height: 110px; }
+
+.field-error {
+  font-size: var(--text-xs);
+  color: var(--color-error);
+  margin-top: var(--space-1);
+  display: none;
+}
+.field.has-error input,
+.field.has-error textarea {
+  border-color: var(--color-error);
+}
+.field.has-error .field-error { display: block; }
+
+.divider {
+  height: 1px;
+  background: var(--color-divider);
+  margin: var(--space-6) 0;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+}
+.btn-submit:hover { background: var(--color-primary-hover); }
+.btn-submit:active { transform: translateY(1px); }
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* === SUCCESS / ERROR STATES === */
+.form-feedback {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  margin-top: var(--space-4);
+}
+.form-feedback.success {
+  background: var(--color-success-highlight);
+  color: var(--color-success);
+  border: 1px solid oklch(from var(--color-success) l c h / 0.25);
+}
+.form-feedback.error {
+  background: var(--color-error-highlight);
+  color: var(--color-error);
+  border: 1px solid oklch(from var(--color-error) l c h / 0.25);
+}
+.form-feedback.visible { display: flex; }
+
+/* === PRIVACY NOTE === */
+.privacy-note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-top: var(--space-5);
+  line-height: 1.6;
+  max-width: 460px;
+}
+
+/* === FOOTER === */
+footer {
+  padding: var(--space-6);
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  border-top: 1px solid var(--color-divider);
+}
+
+/* === MOBILE === */
+@media (max-width: 480px) {
+  header { padding: var(--space-3) var(--space-4); }
+  .form-card { padding: var(--space-6); border-radius: var(--radius-lg); }
+  .hero { padding: var(--space-10) var(--space-4); }
+}
+</style>
+</head>
+<body>
+<a href="#main" class="sr-only" style="position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;focus-visible:not(.sr-only){position:fixed;left:var(--space-4);top:var(--space-4);width:auto;height:auto;padding:var(--space-2) var(--space-4);background:var(--color-surface);border-radius:var(--radius-md);z-index:9999;color:var(--color-primary)}">Skip to content</a>
+
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <a href="#" class="logo" aria-label="Lost & Found">
+      <!-- SVG Logo: simple tag/label icon with a dotted return arrow -->
+      <svg class="logo-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="34" height="34" rx="9" fill="oklch(from var(--color-primary) l c h / 0.12)"/>
+        <path d="M10 12h10l5.5 6-5.5 6H10V12z" stroke="var(--color-primary)" stroke-width="1.7" stroke-linejoin="round" fill="none"/>
+        <circle cx="13" cy="18" r="1.3" fill="var(--color-primary)"/>
+        <path d="M22 22c2.5-1.2 4-3 4-4s-1.5-2.8-4-4" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M24.5 17l1.5-3 1.5 3" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <span class="logo-text">Lost &amp; Found</span>
+    </a>
+    <button class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+  </header>
+
+  <!-- HERO + FORM -->
+  <main class="hero" id="main">
+    <div class="lang-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+      DE / EN
+    </div>
+
+    <h1 class="hero-headline">Gegenstand gefunden?<br><em>Found an item?</em></h1>
+    <p class="hero-subline">
+      Bitte hinterlasse deine Kontaktdaten — der Besitzer meldet sich bei dir.<br>
+      <span style="color:var(--color-text-faint)">Please leave your contact details — the owner will get in touch.</span>
+    </p>
+
+    <div class="form-card">
+      <form id="lostFoundForm">
+
+        <div class="field" id="field-contact">
+          <label for="contact">
+            E-Mail oder Handynummer
+            <span class="label-hint">/ Email or phone</span>
+          </label>
+          <input
+            type="text"
+            id="contact"
+            name="contact"
+            data-fs-field
+            placeholder="z.B. max@beispiel.de oder +49 170 …"
+            autocomplete="email"
+            inputmode="email"
+          >
+          <div class="field-error" id="error-contact">
+            Bitte gib deine E-Mail oder Handynummer ein. / Please enter your email or phone.
+          </div>
+        </div>
+
+        <div class="field" id="field-item">
+          <label for="item">
+            Was hast du gefunden?
+            <span class="label-hint">/ What did you find?</span>
+          </label>
+          <textarea
+            id="item"
+            name="item"
+            data-fs-field
+            placeholder="z.B. schwarze Lederbrieftasche, Schlüsselbund … / e.g. black leather wallet, set of keys …"
+          ></textarea>
+          <div class="field-error" id="error-item">
+            Bitte beschreibe den Gegenstand kurz. / Please briefly describe the item.
+          </div>
+        </div>
+
+        <div class="field" id="field-location">
+          <label for="location">
+            Fundort <span style="font-weight:400;color:var(--color-text-muted)">– optional</span>
+            <span class="label-hint">/ Where found (optional)</span>
+          </label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            placeholder="z.B. U-Bahn Marienplatz, Café am Bahnhof … / e.g. subway, park …"
+          >
+        </div>
+
+        <div class="divider"></div>
+
+        <button type="submit" class="btn-submit" data-fs-submit-btn>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Nachricht senden &nbsp;·&nbsp; Send message
+        </button>
+
+        <div class="form-feedback success" data-fs-success role="status">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>
+            Danke! Die Nachricht wurde gesendet. Der Besitzer meldet sich bald.<br>
+            <span style="opacity:.8">Thank you! Your message was sent. The owner will be in touch.</span>
+          </span>
+        </div>
+        <div class="form-feedback error" data-fs-error role="alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>
+            Fehler beim Senden. Bitte versuche es erneut. / Error sending. Please try again.
+          </span>
+        </div>
+      </form>
+    </div>
+
+    <p class="privacy-note">
+      🔒 Deine Kontaktdaten werden ausschließlich zur Rückgabe des Gegenstands verwendet und nicht weitergegeben.<br>
+      <span style="opacity:.75">Your contact details are only used to return the item and will not be shared.</span>
+    </p>
+  </main>
+
+  <footer>
+    Lost &amp; Found · Alle Angaben freiwillig / All information voluntary
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ── Dark Mode Toggle ── */
+  const toggle = document.querySelector('[data-theme-toggle]');
+  const root   = document.documentElement;
+  let theme = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', theme);
+  function setIcon(t){
+    toggle.innerHTML = t === 'dark'
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    toggle.setAttribute('aria-label', 'Switch to ' + (t==='dark'?'light':'dark') + ' mode');
+  }
+  setIcon(theme);
+  toggle.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', theme);
+    setIcon(theme);
+  });
+
+  /* ── Formspree Ajax SDK init ── */
+  window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+  formspree('initForm', { formElement: '#lostFoundForm', formId: 'mjgdgenk' });
+
+  /* ── Show/hide feedback boxes via Formspree data-fs-* state changes ── */
+  /* The SDK toggles display on [data-fs-success] and [data-fs-error] automatically.
+     We apply our .visible class on top so the styled .form-feedback box shows correctly. */
+  const successBox = document.querySelector('[data-fs-success]');
+  const errorBox   = document.querySelector('[data-fs-error]');
+  const observer   = new MutationObserver(() => {
+    if (successBox) successBox.classList.toggle('visible', successBox.style.display !== 'none' && successBox.getAttribute('data-fs-success') !== null && getComputedStyle(successBox).display !== 'none');
+    if (errorBox)   errorBox.classList.toggle('visible',   errorBox.style.display   !== 'none' && errorBox.getAttribute('data-fs-error')   !== null && getComputedStyle(errorBox).display   !== 'none');
+  });
+  if (successBox) observer.observe(successBox, { attributes: true, attributeFilter: ['style'] });
+  if (errorBox)   observer.observe(errorBox,   { attributes: true, attributeFilter: ['style'] });
+
+  /* ── Client-side inline validation (before Formspree takes over) ── */
+  const form = document.getElementById('lostFoundForm');
+  form.addEventListener('submit', (e) => {
+    let ok = true;
+    const contact      = document.getElementById('contact').value.trim();
+    const item         = document.getElementById('item').value.trim();
+    const fieldContact = document.getElementById('field-contact');
+    const fieldItem    = document.getElementById('field-item');
+
+    if (!contact) { fieldContact.classList.add('has-error'); ok = false; }
+    else           { fieldContact.classList.remove('has-error'); }
+    if (!item)     { fieldItem.classList.add('has-error');    ok = false; }
+    else           { fieldItem.classList.remove('has-error'); }
+
+    if (!ok) e.preventDefault();
+  });
+
+  document.getElementById('contact').addEventListener('input', () =>
+    document.getElementById('field-contact').classList.remove('has-error'));
+  document.getElementById('item').addEventListener('input', () =>
+    document.getElementById('field-item').classList.remove('has-error'));
+})();
+</script>
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+<style>
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+}
+</style>
+</body>
+</html>
